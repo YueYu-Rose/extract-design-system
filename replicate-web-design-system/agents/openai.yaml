@@ -1,0 +1,4 @@
+interface:
+  display_name: "网页设计体系复刻"
+  short_description: "从参考网站提取设计系统，并构建风格与交互一致的新页面"
+  default_prompt: "使用 $replicate-web-design-system 分析我提供的参考网站，并制作一个与其设计体系一致的新页面。"

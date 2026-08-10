@@ -1,33 +1,43 @@
-# extract-design-system · 网页 → 设计系统萃取 Skill
+# 网页设计系统三步工具链（Skills）
 
-把**任意网站**（线上 URL 或本地 HTML，任何公司、任何技术栈）的设计语言，自动萃取成团队可复用的「设计系统文档」。
+把**任意网站**（任何公司、任何技术栈）的设计能力，沉淀成团队可复用的资产：**克隆 → 萃取 → 复刻**。本仓库包含三个可独立安装、也能串成闭环的 WorkBuddy skill。
 
-产品 / 设计要新增页面或新栏目，不必再去汇总一堆原型图截图——直接给一个视觉合适的参考站，让本 skill 把它的配色、字体、间距、组件、动效规律抽进一份 `DESIGN.md`，以后 vibe coding 新页面时，AI 直接 import 这份文档和 `design-tokens.css` 就能产出风格一致的页面。
+## 三个 Skill
 
-## 它解决什么问题
+### 1. `clone-web-pixel-perfect`（克隆层）
+把任意网页**像素级**扒成自包含 HTML（内联样式 + 抽出的原始设计令牌表）。用于 1:1 搬迁或二次加工。
+- 输入：URL 或本地 HTML
+- 输出：自包含 `.html` + 原始令牌
+- 详见 `clone-web-pixel-perfect/SKILL.md`
 
-- 接入新项目 / 换公司，想快速复用对方的设计规范？→ 给个官网 URL，抽成文档。
-- 不希望每个页面都从零调样式？→ 沉淀 `design-tokens.css` 当单一事实源。
-- 不想靠人眼扒组件？→ 无头浏览器实测提取，不靠猜。
+### 2. `extract-design-system`（萃取层 · 核心）
+把任意网站的设计语言萃取出 `DESIGN.md`（给人看）+ `design-tokens.css`（`:root` 变量，给 AI / 代码直接引用）。支持单页 / 多页 / 整站，可选含动效与页面模板。
+- 输入：单个 URL / 多个 URL / 站点根
+- 输出：`DESIGN.md` + `design-tokens.css` + 原始 JSON
+- 详见 `extract-design-system/SKILL.md`
 
-## 三步工具链
+### 3. `replicate-web-design-system`（复刻层）
+拿设计体系，产出风格一致的新页面 / 二级页 / 整站栏目。
+- 输入：参考站 + 你的内容
+- 输出：风格一致的新页面
+- 详见 `replicate-web-design-system/SKILL.md`
 
-| 步骤 | Skill | 作用 |
-|------|-------|------|
-| 克隆 | `clone-web-pixel-perfect` | 把页面 1:1 扒成自包含 HTML |
-| **萃取（本仓库）** | `extract-design-system` | 把网站抽成 `DESIGN.md` + `design-tokens.css` |
-| 复刻 | `replicate-web-design-system` | 拿文档造出风格一致的新页面 |
+> 闭环：克隆官方页 → 萃取成 DESIGN.md → 基于 DESIGN.md 复刻新页面。
 
-本仓库是中间的「萃取」环节，单用也能跑（直接喂任意网址）。
+## 安装（WorkBuddy）
+把对应 skill 文件夹复制到：
+- 全局（所有项目）：`~/.workbuddy/skills/<skill名>/`
+- 或项目级：`<项目>/.workbuddy/skills/<skill名>/`
 
-## 快速开始
+重启 WorkBuddy 后自动识别。也可直接读 SKILL.md 手动执行。
+
+## 快速开始（以核心 `extract-design-system` 为例）
 
 ### 环境依赖
-
-脚本 `scripts/extract-design-tokens.js` 需要 **Node.js >= 18 + Playwright（含 Chromium）**：
+脚本 `extract-design-system/scripts/extract-design-tokens.js` 需要 **Node.js >= 18 + Playwright（含 Chromium）**：
 
 ```bash
-cd scripts
+cd extract-design-system/scripts
 npm install playwright
 npx playwright install chromium   # 约 150MB，只需一次
 ```
@@ -53,13 +63,9 @@ node extract-design-tokens.js --urls "https://example.com,https://example.com/pr
 node extract-design-tokens.js --site "https://example.com" --max-pages 6 --out design-extract.json
 ```
 
-脚本产出 `design-extract.json`，再由 agent 按 `references/design-doc.md` 落成：
-
-- **`DESIGN.md`**：给人看的规范（颜色角色表、类型刻度、组件清单 + 可复用片段、可选页面模板、可选动效令牌）
-- **`design-tokens.css`**：`:root` 变量块，新页面直接 `@import`
+脚本产出 `design-extract.json`，再由 agent 按 `extract-design-system/references/design-doc.md` 落成 `DESIGN.md` + `design-tokens.css`。
 
 ### 萃取范围（Step 0 先问用户要哪层）
-
 - **A. 令牌 + 组件**（最小）：配色 / 字体 / 间距 / 圆角 / 阴影 + 组件片段。80% 场景够。
 - **B. + 页面模板**：额外抽代表页的布局骨架。
 - **C. 完整**：+ 动效令牌（过渡时长 / 缓动 / 关键动画 / 交互模式）。
@@ -67,28 +73,32 @@ node extract-design-tokens.js --site "https://example.com" --max-pages 6 --out d
 ## 文件结构
 
 ```
-extract-design-system/
-├── SKILL.md                  # 给 agent 的指令入口（本 README 只是说明）
-├── references/
-│   ├── extraction.md         # Playwright + getComputedStyle 实测方法
-│   ├── design-doc.md         # JSON → DESIGN.md + tokens 的归一化规范
-│   └── motion.md             # 动效抽取与落成规范
-└── scripts/
-    └── extract-design-tokens.js   # 核心抽取脚本
+.
+├── extract-design-system/
+│   ├── SKILL.md
+│   ├── references/{extraction,design-doc,motion}.md
+│   └── scripts/extract-design-tokens.js
+├── clone-web-pixel-perfect/
+│   ├── SKILL.md
+│   └── references/
+├── replicate-web-design-system/
+│   ├── SKILL.md
+│   ├── agents/
+│   └── references/
+├── README.md
+├── LICENSE
+└── .gitignore
 ```
 
 ## 移植性（换公司 / 给别人 / 其他 agent）
-
 - skill 不写死任何站点或路径，逻辑只认「传入的 URL」。
-- 给别的 agent（WorkBuddy / Cursor / Claude Code 等）：把整个文件夹丢进对应 skills 目录即可。
+- 给别的 agent（WorkBuddy / Cursor / Claude Code 等）：把对应文件夹丢进该 agent 的 skills 目录即可。
 - 换机器：按上面「环境依赖」装好 Node + Playwright 就能跑。
 
 ## 诚实性
-
 - 用 `getComputedStyle` 实测终态值，不编造未观察到的设计细节。
 - 归一化产生的「推测值」会在文档里显式标注（如页面底色、移动端断点）。
 - 登录墙后的页面抽不了；复杂 JS 驱动动画只抽规律不抽每一帧。
 
 ## License
-
 MIT
