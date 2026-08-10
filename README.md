@@ -1,6 +1,6 @@
 # 网页设计系统三步工具链（Skills）
 
-把**任意网站**（任何公司、任何技术栈）的设计能力，沉淀成团队可复用的资产：**克隆 → 萃取 → 复刻**。本仓库包含三个可独立安装、也能串成闭环的 WorkBuddy skill。
+把**任意网站**（任何公司、任何技术栈）的设计能力，沉淀成团队可复用的资产：**克隆 → 萃取 → 复刻**。本仓库包含三个可独立安装、也能串成闭环的 **Agent Skill**（基于通用的 `SKILL.md` 约定，Claude Code / Cursor / WorkBuddy 等主流编码 Agent 都能用）。
 
 ## 三个 Skill
 
@@ -24,12 +24,16 @@
 
 > 闭环：克隆官方页 → 萃取成 DESIGN.md → 基于 DESIGN.md 复刻新页面。
 
-## 安装（WorkBuddy）
-把对应 skill 文件夹复制到：
-- 全局（所有项目）：`~/.workbuddy/skills/<skill名>/`
-- 或项目级：`<项目>/.workbuddy/skills/<skill名>/`
+## 安装
+本仓库的 skill 遵循通用的 `SKILL.md` 约定，安装方式只有一个：**把对应 skill 文件夹复制到你所用 Agent 的 skills 目录即可**。下面几个主流 Agent 地位平等，没有"官方指定"：
 
-重启 WorkBuddy 后自动识别。也可直接读 SKILL.md 手动执行。
+| Agent | skills 目录 |
+|---|---|
+| Claude Code | `~/.claude/skills/<skill名>/` |
+| WorkBuddy | `~/.workbuddy/skills/<skill名>/`（全局）或 `<项目>/.workbuddy/skills/<skill名>/`（项目级） |
+| Cursor 等其它 Agent | 参考该 Agent 官方文档里的 skills 目录约定 |
+
+复制后重启对应 Agent 即自动识别；也可直接读 `SKILL.md` 手动执行，不依赖任何特定平台。
 
 ## 快速开始（以核心 `extract-design-system` 为例）
 
@@ -92,7 +96,7 @@ node extract-design-tokens.js --site "https://example.com" --max-pages 6 --out d
 
 ## 移植性（换公司 / 给别人 / 其他 agent）
 - skill 不写死任何站点或路径，逻辑只认「传入的 URL」。
-- 给别的 agent（WorkBuddy / Cursor / Claude Code 等）：把对应文件夹丢进该 agent 的 skills 目录即可。
+- 给别的 agent（Claude Code / WorkBuddy / Cursor 等任意支持 `SKILL.md` 的 Agent）：把对应文件夹丢进该 agent 的 skills 目录即可。
 - 换机器：按上面「环境依赖」装好 Node + Playwright 就能跑。
 
 ## 诚实性

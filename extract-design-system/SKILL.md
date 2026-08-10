@@ -21,15 +21,15 @@ description: 把任意网站（线上 URL 或本地 HTML，任何公司/任何�
 
 本 skill **不写死任何站点或路径**，因此天然可移植：
 - 逻辑只依赖「传入的 URL」和「输出目录参数」，对任意网站成立。
-- 你换公司后，把整个 `extract-design-system/` 文件夹带着（或装成全局 skill：复制到 `~/.workbuddy/skills/`），在任意项目里指给那家官网 URL 即可抽取。
+- 你换公司后，把整个 `extract-design-system/` 文件夹带着，复制到**你所用 Agent 的 skills 目录**（如 Claude Code 的 `~/.claude/skills/`、WorkBuddy 的 `~/.workbuddy/skills/`，或其它 Agent 约定的目录），在任意项目里指给那家官网 URL 即可抽取。
 - 脚本通过 `--url / --urls / --site` 收来源，`--out` 指定输出位置；样式读取走 `getComputedStyle` 终态值，跟技术栈（React/Next.js/Vue/styled-components/原生）彻底解耦。
-- 任何兼容的 agent（WorkBuddy / Cursor / Claude Code 等）只要读到本 SKILL.md 就能照做。
+- 任何支持 `SKILL.md` 约定的 agent（Claude Code / WorkBuddy / Cursor 等）只要读到本 SKILL.md 就能照做，不依赖特定平台。
 
 ## 环境依赖（首次运行前必读 · 移植到别的机器/发给别人前必看）
 
 抽取脚本 `scripts/extract-design-tokens.js` 依赖 **Node.js + Playwright（含 Chromium）**。换机器或把 skill 发给别人时，**这两步没做就会跑不起来**——报 `Cannot find module 'playwright'` 是环境没就绪，不是 skill bug。
 
-1. **装 Node.js**（>=18，推荐 WorkBuddy 托管版或系统版均可）。
+1. **装 Node.js**（>=18，任意发行版均可）。
 2. **装 Playwright + 下载 Chromium**（在 skill 的 `scripts/` 目录下，只需一次）：
    ```bash
    cd <skill目录>/scripts
